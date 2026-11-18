@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" aria-labelledby="t d">
+<title id="t">Wardrobe Intelligence Lab</title><desc id="d">Context, wardrobe, scoring engine, outfit, feedback loop</desc>
+<style>
+:root{--bg:#ffffff;--card:#f3f5f9;--line:#d5dae3;--ink:#11131a;--mut:#5b6472;--acc:#0f766e;--acc2:#7c3aed}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--ink:#e6edf3;--mut:#8b949e;--acc:#2dd4bf;--acc2:#a78bfa}}
+text{font-family:"Segoe UI",system-ui,Arial,sans-serif;fill:var(--ink)}
+.m{fill:var(--mut)}.a{fill:var(--acc)}.t{font-weight:700}
+.box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.arr{stroke:var(--mut);stroke-width:2;fill:none}
+</style>
+<rect width="960" height="300" rx="18" fill="var(--bg)"/>
+<text x="480" y="58" text-anchor="middle" font-size="34" class="t">Wardrobe Intelligence Lab</text>
+<text x="480" y="88" text-anchor="middle" font-size="16" class="m">AI stylist: context, wardrobe, decision, action, feedback</text>
+<defs><marker id="h" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--mut)"/></marker></defs>
+<g font-size="15" text-anchor="middle">
+<rect class="box" x="30" y="130" width="150" height="80" rx="12"/><text x="105" y="165" class="t">Context</text><text x="105" y="187" class="m" font-size="12">occasion + weather</text>
+<rect class="box" x="215" y="130" width="150" height="80" rx="12"/><text x="290" y="165" class="t">Wardrobe</text><text x="290" y="187" class="m" font-size="12">real garment photos</text>
+<rect class="box" x="400" y="130" width="170" height="80" rx="12" style="stroke:var(--acc)"/><text x="485" y="165" class="t a">Scoring engine</text><text x="485" y="187" class="m" font-size="12">top x bottom x shoes</text>
+<rect class="box" x="605" y="130" width="150" height="80" rx="12"/><text x="680" y="165" class="t">Today's look</text><text x="680" y="187" class="m" font-size="12">+ 2 alternatives</text>
+<rect class="box" x="790" y="130" width="140" height="80" rx="12"/><text x="860" y="165" class="t">Feedback</text><text x="860" y="187" class="m" font-size="12">like / dislike</text>
+</g>
+<path class="arr" d="M180,170 H212" marker-end="url(#h)"/><path class="arr" d="M365,170 H397" marker-end="url(#h)"/><path class="arr" d="M570,170 H602" marker-end="url(#h)"/><path class="arr" d="M755,170 H787" marker-end="url(#h)"/>
+<path class="arr" stroke-dasharray="5 4" d="M860,212 V250 H485 V214" marker-end="url(#h)"/>
+<text x="672" y="243" text-anchor="middle" font-size="12" class="m">learned preference shifts the next ranking</text>
+<text x="480" y="283" text-anchor="middle" font-size="13" class="m">Streamlit + FastAPI  |  FashionSigLIP + local Qwen3  |  EN / HY / RU</text>
+</svg>

@@ -1,7 +1,20 @@
+<p align="center"><img src="docs/hero.svg" alt="Wardrobe Intelligence Lab: context, wardrobe, scoring engine, look, feedback loop" width="100%"></p>
+
+<p align="center">
+<a href="https://wardrobe-intelligence-lab.streamlit.app"><img src="https://img.shields.io/badge/live%20demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white" alt="Live demo"></a>
+<img src="https://img.shields.io/badge/python-3.11-3776AB?logo=python&logoColor=white" alt="Python 3.11">
+<img src="https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+<img src="https://img.shields.io/badge/runs%20on-CPU%20only-6b7280" alt="CPU only">
+<img src="https://img.shields.io/badge/languages-EN%20%C2%B7%20HY%20%C2%B7%20RU-0f766e" alt="EN HY RU">
+</p>
+
 # Wardrobe Intelligence Lab
 *A LookRoom-inspired AI stylist MVP. Independent concept demo, not affiliated with LookRoom.ai.*
 
 **Live demo:** https://wardrobe-intelligence-lab.streamlit.app (free hosting; it wakes up in about 1 minute if it has been idle).
+
+## Why this exists
+Choosing what to wear is a daily decision that depends on weather, occasion, taste and what is actually in the closet. This project is a working end-to-end answer: a transparent scoring engine decides the outfit, small free models read photos and chat, and every like or dislike makes the next pick more personal. No paid API or key is required.
 
 It implements the full loop: **context → wardrobe → AI decision → action → feedback → deeper personalization**, with real garment photos, pretrained models and three languages (English · Հայերեն · Русский).
 
@@ -26,9 +39,30 @@ It implements the full loop: **context → wardrobe → AI decision → action �
 | Robustness | Each UI section is isolated so one failure can't take down the page. Models are baked into the Docker image, every AI call has a fallback, and the Claude budget guard has a daily cap plus a per-session limit. |
 | API | FastAPI with typed schemas: `/health`, `/wardrobe`, `/recommendations`, `/feedback`, `/feedback-summary`, `/vision/tag`, `/stylist/chat`, `/plan/week`, `/shop/suggestions`, `/shop/similar/{item_id}`. Swagger is at `/docs`. Optional `X-User-Id` header and `lang` parameter. |
 
+## Results (from `data/models/probe/metrics.json`)
+Photo auto-tagging uses FashionSigLIP embeddings plus a tiny linear probe (0.1 MB, pure numpy), trained on 2,600 catalog products and scored on a held-out split of 649 images from the same catalog.
+
+| Head | Held-out accuracy |
+|---|---:|
+| Category (top / bottom / dress / outerwear / shoes) | 0.995 |
+| Garment type | 0.904 |
+| Color | 0.814 |
+| Style (4 labeled classes) | 0.896 (macro-F1 0.650) |
+
+These are catalog photos, so expect lower accuracy on phone photos. See [Honest limitations](#honest-limitations).
+
+## Quickstart (about 60 seconds plus model download)
+```powershell
+git clone https://github.com/GEV44/wardrobe-intelligence-lab; cd wardrobe-intelligence-lab
+python -m venv .venv; .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+streamlit run app.py        # http://localhost:8501 ; models download on first start, features use fallbacks until then
+```
+Or skip the install and open the [live demo](https://wardrobe-intelligence-lab.streamlit.app). Full options below.
+
 ## Run locally (Windows, Python 3.11, CPU only)
 ```powershell
-cd lookroom-night-demo
+cd wardrobe-intelligence-lab
 python -m venv .venv; .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python scripts/setup_models.py            # FashionSigLIP + FashionCLIP ONNX (~250 MB)
@@ -46,6 +80,18 @@ On first start the app downloads the FashionSigLIP int8 vision model (~94 MB) an
 **Docker** (any container host, or Hugging Face Spaces with PRO): the pinned `Dockerfile` bakes the models into the image, and `python scripts/deploy_space.py` deploys it to a Space with the key stored as an encrypted secret.
 
 ## Architecture
+```mermaid
+flowchart LR
+  UI["Streamlit app.py"] --> SVC["lookroom/service.py"]
+  API["FastAPI api.py"] --> SVC
+  SVC --> REC["lookroom/recommender.py<br/>pure scoring, i18n explanations"]
+  SVC --> DB[("db.py<br/>PostgreSQL or SQLite,<br/>scoped by user_id")]
+  SVC --> VIS["lookroom/vision.py<br/>FashionSigLIP, then FashionCLIP, then color heuristic"]
+  SVC --> IMG["lookroom/images.py<br/>uploads, cut-outs, outfit boards"]
+  SVC --> STY["lookroom/stylist.py<br/>rules + local Qwen3, then templates"]
+  SVC --> WX["lookroom/weather.py<br/>MET Norway, then manual slider"]
+```
+Plain-text view of the same layout:
 ```
 Streamlit (app.py) ─┐                       ┌> recommender.py  pure scoring (source of truth), i18n explanations
                     ├─> lookroom/service.py ─┼> db.py           PostgreSQL (Supabase) or SQLite, every query scoped by user_id
